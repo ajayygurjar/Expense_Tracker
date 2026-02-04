@@ -8,6 +8,7 @@ const paymentRoutes = require("./routes/paymentRoutes");
 const premiumRoutes = require("./routes/premiumRoutes");
 const aiCategoryRoutes = require("./routes/aiCategoryRoutes");
 const passwordRoutes = require("./routes/passwordRoutes");
+const downloadRoutes = require("./routes/downloadRoutes");
 
 // Logger utilities
 const { accessLogger, consoleLogger, errorLogger } = require("./utils/logger");
@@ -42,7 +43,7 @@ app.use("/api/payment", paymentRoutes);
 app.use("/api/premium", premiumRoutes);
 app.use("/api/ai", aiCategoryRoutes);
 app.use("/api/password", passwordRoutes);
-
+app.use("/api/download", downloadRoutes); 
 // Health check
 app.get("/health", (req, res) => {
   res.status(200).json({

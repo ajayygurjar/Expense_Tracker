@@ -1,6 +1,6 @@
 const { User, Expense } = require("../models");
 const { Sequelize } = require("sequelize");
-const { logger } = require("../utils/logger");
+const { logError } = require("../utils/logger");
 
 exports.getUserProfile = async (req, res) => {
   try {

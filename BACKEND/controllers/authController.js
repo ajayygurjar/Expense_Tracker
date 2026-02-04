@@ -1,7 +1,7 @@
 const { User } = require("../models");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { logger } = require("../utils/logger");
+const { logError } = require("../utils/logger");
 
 exports.signup = async (req, res) => {
   try {

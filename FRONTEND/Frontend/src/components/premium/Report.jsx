@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "../../api/axios";
 import DownloadButton from "../layout/DownloadButton";
+import DownloadHistory from "./DownloadHistory";
 
 const Report = () => {
   const [summary, setSummary] = useState([]);
@@ -91,6 +92,7 @@ const Report = () => {
           </tbody>
         </table>
       </div>
+      <DownloadHistory/>
     </div>
   );
 };
