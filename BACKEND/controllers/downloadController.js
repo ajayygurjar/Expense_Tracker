@@ -28,7 +28,7 @@ exports.downloadExpenses = async (req, res) => {
   try {
     const userId = req.user.userId;
 
-    const user = await User.findByPk(userId);
+    const user = await User.findById(userId);
     if (!user || !user.isPremium) {
       return res.status(401).json({
         success: false,
@@ -36,10 +36,7 @@ exports.downloadExpenses = async (req, res) => {
       });
     }
 
-    const expenses = await Expense.findAll({
-      where: { userId },
-      order: [["createdAt", "DESC"]],
-    });
+    const expenses = await Expense.find({ userId }).sort({ createdAt: -1 });
 
     if (!expenses.length) {
       return res.status(404).json({
@@ -84,7 +81,7 @@ exports.getDownloadHistory = async (req, res) => {
   try {
     const userId = req.user.userId;
 
-    const user = await User.findByPk(userId);
+    const user = await User.findById(userId);
     if (!user || !user.isPremium) {
       return res.status(401).json({
         success: false,
@@ -92,11 +89,9 @@ exports.getDownloadHistory = async (req, res) => {
       });
     }
 
-    const downloads = await Download.findAll({
-      where: { userId },
-      order: [["downloadedAt", "DESC"]],
-      limit: 50,
-    });
+    const downloads = await Download.find({ userId })
+      .sort({ downloadedAt: -1 })
+      .limit(50);
 
     const downloadsWithUrls = await Promise.all(
       downloads.map(async (download) => ({

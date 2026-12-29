@@ -11,7 +11,7 @@ exports.signup = async (req, res) => {
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    const existingUser = await User.findOne({ where: { email } });
+    const existingUser = await User.findOne({ email: String(email).trim().toLowerCase() });
     if (existingUser) {
       return res.status(409).json({ message: "Email already exists" });
     }
@@ -44,7 +44,7 @@ exports.login = async (req, res) => {
     if (!email || !password) {
       return res.status(400).json({ message: "All fields are required" });
     }
-    const user = await User.findOne({ where: { email } });
+    const user = await User.findOne({ email: String(email).trim().toLowerCase() });
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }

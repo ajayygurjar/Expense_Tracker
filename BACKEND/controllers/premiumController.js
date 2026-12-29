@@ -1,14 +1,13 @@
-const { User, Expense } = require("../models");
-const { Sequelize } = require("sequelize");
+const { User } = require("../models");
 const { logError } = require("../utils/logger");
 
 exports.getUserProfile = async (req, res) => {
   try {
     const userId = req.user.userId;
 
-    const user = await User.findByPk(userId, {
-      attributes: ["id", "name", "email", "isPremium", "totalCost"],
-    });
+    const user = await User.findById(userId).select(
+      "name email isPremium totalCost"
+    );
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -33,7 +32,7 @@ exports.getUserProfile = async (req, res) => {
 exports.getLeaderboard = async (req, res) => {
   try {
     const userId = req.user.userId;
-    const currentUser = await User.findByPk(userId);
+    const currentUser = await User.findById(userId);
 
     if (!currentUser) {
       return res.status(404).json({ message: "User not found" });
@@ -46,18 +45,15 @@ exports.getLeaderboard = async (req, res) => {
       });
     }
 
-    const leaderboard = await User.findAll({
-      attributes: ["id", "name", "totalCost"],
-
-      order: [["totalCost", "DESC"]],
-
-      limit: 100,
-    });
+    const leaderboard = await User.find()
+      .select("name totalCost")
+      .sort({ totalCost: -1 })
+      .limit(100);
 
     const formattedLeaderboard = leaderboard.map((user) => ({
       id: user.id,
       name: user.name,
-      total_cost: parseFloat(user.totalCost) || 0,
+      total_cost: user.totalCost || 0,
     }));
 
     return res.status(200).json({

@@ -1,6 +1,5 @@
 const { Cashfree, CFEnvironment } = require("cashfree-pg");
-const { Order, User } = require("../models/index.js");
-const sequelize = require("../config/database");
+const { mongoose, Order, User } = require("../models/index.js");
 
 // Logger
 const { logError } = require("../utils/logger");
@@ -81,14 +80,12 @@ exports.getPaymentPage = (req, res) => {
 // PROCESS PAYMENT
 
 exports.processPayment = async (req, res) => {
-  const t = await sequelize.transaction();
-
   try {
     const userId = req.user.userId;
 
     console.log("Processing payment for userId:", userId);
 
-    const user = await User.findByPk(userId, { transaction: t });
+    const user = await User.findById(userId);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -107,26 +104,20 @@ exports.processPayment = async (req, res) => {
       customerPhone
     );
 
-    const order = await Order.create(
-      {
-        orderId,
-        paymentSessionId,
-        orderAmount,
-        orderCurrency,
-        paymentStatus: "PENDING",
-        userId,
-      },
-      { transaction: t }
-    );
-
-    await t.commit();
+    await Order.create({
+      orderId,
+      paymentSessionId,
+      orderAmount,
+      orderCurrency,
+      paymentStatus: "PENDING",
+      userId,
+    });
 
     res.status(200).json({
       orderId,
       paymentSessionId,
     });
   } catch (error) {
-    await t.rollback();
     console.error("Error processing payment:", error);
     logError(error, req, res);
 
@@ -140,7 +131,7 @@ exports.processPayment = async (req, res) => {
 // GET PAYMENT STATUS
 exports.getPaymentStatus = async (req, res) => {
   const { orderId } = req.params;
-  const t = await sequelize.transaction();
+  const session = await mongoose.startSession();
 
   try {
     const response = await cashfree.PGOrderFetchPayments(orderId);
@@ -154,26 +145,22 @@ exports.getPaymentStatus = async (req, res) => {
       paymentStatus = "FAILED";
     }
 
-    await Order.update(
-      { paymentStatus },
-      { where: { orderId }, transaction: t }
-    );
+    // Update the order and, on success, the user's premium flag together.
+    await session.withTransaction(async () => {
+      const order = await Order.findOneAndUpdate(
+        { orderId },
+        { paymentStatus },
+        { session }
+      );
 
-    if (paymentStatus === "SUCCESS") {
-      const order = await Order.findOne({
-        where: { orderId },
-        transaction: t,
-      });
-
-      if (order) {
-        await User.update(
+      if (order && paymentStatus === "SUCCESS") {
+        await User.updateOne(
+          { _id: order.userId },
           { isPremium: true },
-          { where: { id: order.userId }, transaction: t }
+          { session }
         );
       }
-    }
-
-    await t.commit();
+    });
 
     res.status(200).json({
       orderId,
@@ -181,12 +168,13 @@ exports.getPaymentStatus = async (req, res) => {
       transactions,
     });
   } catch (error) {
-    await t.rollback();
     console.error("Error fetching payment status:", error);
     logError(error, req, res);
 
     res.status(500).json({
       message: "Unable to fetch payment status",
     });
+  } finally {
+    await session.endSession();
   }
 };

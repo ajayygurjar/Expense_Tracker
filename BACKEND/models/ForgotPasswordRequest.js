@@ -1,20 +1,26 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
+const mongoose = require("mongoose");
 
-const ForgotPasswordRequest = sequelize.define('ForgotPasswordRequest', {
-  id: {
-    type: DataTypes.UUID,
-    primaryKey: true,
-    allowNull: false
+const forgotPasswordRequestSchema = new mongoose.Schema(
+  {
+    // The UUID sent in the reset link is used as the document id.
+    _id: {
+      type: String,
+      required: true,
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
   },
-  userId: {
-    type: DataTypes.INTEGER,
-    allowNull: false
-  },
-  isActive: {
-    type: DataTypes.BOOLEAN,
-    defaultValue: true
-  }
-});
+  { timestamps: true }
+);
 
-module.exports = ForgotPasswordRequest;
+module.exports = mongoose.model(
+  "ForgotPasswordRequest",
+  forgotPasswordRequestSchema
+);

@@ -10,7 +10,7 @@ const forgotpassword = async (req, res) => {
   try {
     const { email } = req.body;
 
-    const user = await User.findOne({ where: { email } });
+    const user = await User.findOne({ email: String(email).trim().toLowerCase() });
 
     if (!user) {
       return res.status(404).json({
@@ -22,7 +22,7 @@ const forgotpassword = async (req, res) => {
     const id = uuidv4();
 
     await ForgotPasswordRequest.create({
-      id,
+      _id: id,
       userId: user.id,
       isActive: true,
     });
@@ -82,9 +82,7 @@ const resetpassword = async (req, res) => {
   const id = req.params.id;
 
   try {
-    const forgotPasswordRequest = await ForgotPasswordRequest.findOne({
-      where: { id },
-    });
+    const forgotPasswordRequest = await ForgotPasswordRequest.findById(id);
 
     if (!forgotPasswordRequest) {
       return res.status(404).send(`
@@ -131,9 +129,8 @@ const updatepassword = async (req, res) => {
       `);
     }
 
-    const resetPasswordRequest = await ForgotPasswordRequest.findOne({
-      where: { id: resetpasswordid },
-    });
+    const resetPasswordRequest =
+      await ForgotPasswordRequest.findById(resetpasswordid);
 
     if (!resetPasswordRequest) {
       return res.status(404).send("Invalid request");
@@ -146,18 +143,18 @@ const updatepassword = async (req, res) => {
       `);
     }
 
-    const user = await User.findOne({
-      where: { id: resetPasswordRequest.userId },
-    });
+    const user = await User.findById(resetPasswordRequest.userId);
 
     if (!user) {
       return res.status(404).send("User not found");
     }
 
     const hash = await bcrypt.hash(newpassword, 10);
-    await user.update({ password: hash });
+    user.password = hash;
+    await user.save();
 
-    await resetPasswordRequest.update({ isActive: false });
+    resetPasswordRequest.isActive = false;
+    await resetPasswordRequest.save();
 
     const loginUrl = process.env.FRONTEND_URL || "http://localhost:5173";
 

@@ -1,15 +1,15 @@
-const { Sequelize } = require("sequelize");
+const mongoose = require("mongoose");
 require("dotenv").config();
 
-const sequelize = new Sequelize(
-  process.env.DB_NAME,
-  process.env.DB_USER,
-  process.env.DB_PASSWORD,
-  {
-    host: process.env.DB_HOST,
-    dialect: process.env.DB_DIALECT,
-    logging:false,
-  }
-);
+// Every model's JSON output gets an `id` field (string version of `_id`) and
+// drops `__v`, so API responses keep the same shape the frontend already uses.
+mongoose.set("toJSON", { virtuals: true, versionKey: false });
 
-module.exports = sequelize;
+const MONGODB_URI =
+  process.env.MONGODB_URI ||
+  "mongodb://127.0.0.1:27019/expense_tracker?directConnection=true";
+
+const connectDB = () =>
+  mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+
+module.exports = { mongoose, connectDB };

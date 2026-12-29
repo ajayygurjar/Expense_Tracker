@@ -1,0 +1,26 @@
+# MongoDB for local development.
+# It runs as a single-node replica set because the app uses transactions
+# (adding/deleting an expense updates the user's total in the same transaction),
+# and MongoDB only supports transactions on a replica set.
+services:
+  mongo:
+    image: mongo:7
+    container_name: expense-tracker-mongo
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27019:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Initiates the replica set on first start, then reports healthy once
+      # this node is primary.
+      test: >
+        mongosh --quiet --eval "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }" &&
+        mongosh --quiet --eval "if (!db.hello().isWritablePrimary) quit(1)"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  mongo-data:

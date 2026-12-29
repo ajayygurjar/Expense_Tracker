@@ -1,7 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const { sequelize } = require("./models");
+const { mongoose, connectDB } = require("./config/database");
 const authRoutes = require("./routes/authRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
@@ -86,10 +86,9 @@ app.use((err, req, res, next) => {
 // DATABASE CONNECTION & SERVER START
 const PORT = process.env.PORT || 5000;
 
-sequelize
-  .sync()
+connectDB()
   .then(() => {
-    console.log("Database connected and tables synced");
+    console.log("MongoDB connected");
 
     app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
@@ -106,7 +105,7 @@ sequelize
 
 const shutdown = async (signal) => {
   console.log(`${signal} received. Shutting down.`);
-  await sequelize.close();
+  await mongoose.connection.close();
   console.log("Database connection closed");
   process.exit(0);
 };

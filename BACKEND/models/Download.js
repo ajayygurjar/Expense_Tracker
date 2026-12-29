@@ -1,28 +1,28 @@
-const { DataTypes } = require('sequelize');
-const sequelize = require('../config/database');
+const mongoose = require("mongoose");
 
-const Download = sequelize.define('Download', {
-  id: {
-    type: DataTypes.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
+const downloadSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+    // S3 file key (path)
+    fileKey: {
+      type: String,
+      required: true,
+    },
+    filename: {
+      type: String,
+      required: true,
+    },
+    downloadedAt: {
+      type: Date,
+      default: Date.now,
+    },
   },
-  userId: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-  },
-  fileKey: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  filename: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  downloadedAt: {
-    type: DataTypes.DATE,
-    defaultValue: DataTypes.NOW,
-  },
-});
+  { timestamps: true }
+);
 
-module.exports = Download;
+module.exports = mongoose.model("Download", downloadSchema);

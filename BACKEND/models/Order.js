@@ -1,41 +1,37 @@
-const { DataTypes } = require("sequelize");
-const sequelize = require("../config/database");
+const mongoose = require("mongoose");
 
-const Order = sequelize.define("Order", {
-  id: {
-    type: DataTypes.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
+const orderSchema = new mongoose.Schema(
+  {
+    orderId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    paymentSessionId: {
+      type: String,
+      required: true,
+    },
+    orderAmount: {
+      type: Number,
+      required: true,
+    },
+    orderCurrency: {
+      type: String,
+      default: "INR",
+    },
+    paymentStatus: {
+      type: String,
+      enum: ["PENDING", "SUCCESS", "FAILED"],
+      default: "PENDING",
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
   },
-  orderId: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    unique: true,
-  },
-  paymentSessionId: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  orderAmount: {
-    type: DataTypes.DECIMAL(10, 2),
-    allowNull: false,
-  },
-  orderCurrency: {
-    type: DataTypes.STRING,
-    defaultValue: "INR",
-  },
-  paymentStatus: {
-    type: DataTypes.ENUM("PENDING", "SUCCESS", "FAILED"),
-    defaultValue: "PENDING",
-  },
-  userId: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: 'Users',
-      key: 'id'
-    }
-  }
-});
+  { timestamps: true }
+);
 
-module.exports = Order;
+module.exports = mongoose.model("Order", orderSchema);

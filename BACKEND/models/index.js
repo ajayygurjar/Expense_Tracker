@@ -1,55 +1,18 @@
-const sequelize = require('../config/database');
+const { mongoose } = require("../config/database");
 
-// Import models
-const User = require('./User');
-const Expense = require('./Expense');
-const Order = require('./Order');
-const ForgotPasswordRequest = require('./ForgotPasswordRequest');
-const Download = require('./Download'); 
+// Relationships are expressed inside the schemas: Expense, Order,
+// ForgotPasswordRequest and Download each hold a `userId` reference to User.
+const User = require("./User");
+const Expense = require("./Expense");
+const Order = require("./Order");
+const ForgotPasswordRequest = require("./ForgotPasswordRequest");
+const Download = require("./Download");
 
-User.hasMany(Expense, { 
-  foreignKey: 'userId',
-  onDelete: 'CASCADE' 
-});
-
-Expense.belongsTo(User, { 
-  foreignKey: 'userId' 
-});
-
-User.hasMany(Order, {
-  foreignKey: 'userId',
-  onDelete: 'CASCADE',
-});
-
-Order.belongsTo(User, {
-  foreignKey: 'userId',
-});
-
-User.hasMany(ForgotPasswordRequest, {
-  foreignKey: 'userId',
-  onDelete: 'CASCADE'
-});
-
-ForgotPasswordRequest.belongsTo(User, {
-  foreignKey: 'userId'
-});
-
-
-User.hasMany(Download, {
-  foreignKey: 'userId',
-  onDelete: 'CASCADE'
-});
-
-Download.belongsTo(User, {
-  foreignKey: 'userId'
-});
-
-// Export everything
 module.exports = {
-  sequelize,
+  mongoose,
   User,
   Expense,
   Order,
   ForgotPasswordRequest,
-  Download, 
+  Download,
 };
